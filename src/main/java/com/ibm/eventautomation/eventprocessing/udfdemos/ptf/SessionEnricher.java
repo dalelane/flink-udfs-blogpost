@@ -51,7 +51,7 @@ import org.apache.flink.types.Row;
  *   FROM
  *       SessionEnricher (
  *           input => TABLE clickstream_events
- *           PARTITION BY session_id
+ *           PARTITION BY sessionid
  *       )
  *
  *
@@ -60,7 +60,7 @@ import org.apache.flink.types.Row;
  *   FROM
  *       SessionEnricher (
  *           input => TABLE clickstream_events
- *           PARTITION BY session_id,
+ *           PARTITION BY sessionid,
  *           event_type_field => 'action'
  *       )
  *
