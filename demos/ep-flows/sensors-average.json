@@ -1,0 +1,281 @@
+{
+  "pipelineState": {
+    "doc_type": "pipeline",
+    "version": "3.0",
+    "json_schema": "http://api.dataplatform.ibm.com/schemas/common-pipeline/pipeline-flow/pipeline-flow-v3-schema.json",
+    "id": "d06d4d8a-9aa7-48c4-b30b-06c827f65987",
+    "primary_pipeline": "164dd323-c7a3-41bd-9e79-6c9ba04ec077",
+    "pipelines": [
+      {
+        "id": "164dd323-c7a3-41bd-9e79-6c9ba04ec077",
+        "nodes": [
+          {
+            "id": "00f0d0ea-3f49-47c1-89ff-b9d1491a6522",
+            "type": "source",
+            "app_data": {
+              "node_type": "source",
+              "ui_data": {
+                "label": "sensor_readings",
+                "image": "/images/svg/source.svg",
+                "x_pos": 53,
+                "y_pos": 189
+              }
+            },
+            "outputs": [
+              {
+                "id": "outPort",
+                "app_data": {
+                  "ui_data": {
+                    "cardinality": {
+                      "min": 0,
+                      "max": -1
+                    },
+                    "label": "Output port"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "e42e9812-2715-4079-bfb3-4f8db91a15f7",
+            "type": "filter",
+            "app_data": {
+              "node_type": "filter",
+              "hasAlternativeNode": false,
+              "ui_data": {
+                "label": "glitchy_sensor",
+                "image": "/images/svg/filter.svg",
+                "x_pos": 421,
+                "y_pos": 189
+              }
+            },
+            "inputs": [
+              {
+                "id": "inPort",
+                "app_data": {
+                  "ui_data": {
+                    "cardinality": {
+                      "min": 0,
+                      "max": 1
+                    },
+                    "label": "Input port"
+                  }
+                },
+                "links": [
+                  {
+                    "id": "e775fe03-6581-4839-aecc-d849337ee212",
+                    "node_id_ref": "00f0d0ea-3f49-47c1-89ff-b9d1491a6522",
+                    "port_id_ref": "outPort"
+                  }
+                ]
+              }
+            ],
+            "outputs": [
+              {
+                "id": "outPort",
+                "app_data": {
+                  "ui_data": {
+                    "cardinality": {
+                      "min": 0,
+                      "max": -1
+                    },
+                    "label": "Output port"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "0815b08b-a6fd-4eca-a2e5-c204a0c81a26",
+            "type": "sqlProcessor",
+            "app_data": {
+              "node_type": "sqlProcessor",
+              "ui_data": {
+                "label": "average",
+                "image": "/images/svg/sqlProcessor.svg",
+                "x_pos": 789,
+                "y_pos": 189
+              }
+            },
+            "inputs": [
+              {
+                "id": "inPort",
+                "app_data": {
+                  "ui_data": {
+                    "cardinality": {
+                      "min": 0,
+                      "max": -1
+                    },
+                    "label": "Input port"
+                  }
+                },
+                "links": [
+                  {
+                    "id": "86b5a041-dc71-485e-bfb9-16db468d52a7",
+                    "node_id_ref": "e42e9812-2715-4079-bfb3-4f8db91a15f7",
+                    "port_id_ref": "outPort"
+                  }
+                ]
+              }
+            ],
+            "outputs": [
+              {
+                "id": "outPort",
+                "app_data": {
+                  "ui_data": {
+                    "cardinality": {
+                      "min": 0,
+                      "max": -1
+                    },
+                    "label": "Output port"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "app_data": {
+          "ui_data": {
+            "comments": []
+          }
+        },
+        "runtime_ref": ""
+      }
+    ],
+    "schemas": []
+  },
+  "contextState": {
+    "edges": [
+      {
+        "incoming": "00f0d0ea-3f49-47c1-89ff-b9d1491a6522",
+        "outgoing": "e42e9812-2715-4079-bfb3-4f8db91a15f7"
+      },
+      {
+        "incoming": "e42e9812-2715-4079-bfb3-4f8db91a15f7",
+        "outgoing": "0815b08b-a6fd-4eca-a2e5-c204a0c81a26"
+      }
+    ],
+    "nodes": [
+      {
+        "viewName": "sensor_readings",
+        "nodeId": "00f0d0ea-3f49-47c1-89ff-b9d1491a6522",
+        "nodeType": "source",
+        "configuration": {
+          "bootstrapServers": [
+            "my-kafka-cluster-kafka-bootstrap.event-automation.svc:9095"
+          ],
+          "securityProtocol": "SASL_SSL",
+          "topic": "SENSOR.READINGS",
+          "fields": [
+            {
+              "name": "sensortime",
+              "selected": true,
+              "type": "STRING",
+              "jsonType": "string",
+              "tsFormat": "NONE"
+            },
+            {
+              "name": "sensorid",
+              "selected": true,
+              "type": "STRING",
+              "jsonType": "string",
+              "tsFormat": "NONE"
+            },
+            {
+              "name": "temperature",
+              "selected": true,
+              "type": "DOUBLE",
+              "jsonType": "double",
+              "tsFormat": "NONE"
+            },
+            {
+              "name": "humidity",
+              "selected": true,
+              "type": "BIGINT",
+              "jsonType": "bigint",
+              "tsFormat": "NONE"
+            }
+          ],
+          "watermark": {
+            "watermarkWithEventSource": true,
+            "topicLocalTimeRequired": true,
+            "timeUnit": "MILLIS",
+            "interval": 50,
+            "watermarkColumn": "event_time"
+          },
+          "configureNewSource": true,
+          "topicIdForReuse": "configureNewSource",
+          "persistSourceTopic": false,
+          "isSourceEditable": true,
+          "format": "json",
+          "certificatesAccepted": false,
+          "credentials": {
+            "type": "SASL",
+            "data": {
+              "username": "<username_redacted>",
+              "password": "<password_redacted>",
+              "mechanism": "SCRAM-SHA-512"
+            }
+          },
+          "topicPayload": "{\n  \"sensortime\": \"Mon Mar 23 23:05:41 GMT 2026\",\n  \"sensorid\": \"B-0-19\",\n  \"temperature\": 20.9,\n  \"humidity\": 57\n}",
+          "hasSourcePersisted": true,
+          "startUpMode": "earliest-offset"
+        }
+      },
+      {
+        "viewName": "glitchy_sensor",
+        "nodeId": "e42e9812-2715-4079-bfb3-4f8db91a15f7",
+        "nodeType": "filter",
+        "configuration": {
+          "statement": "`sensorid` = 'DM-0-10'",
+          "columns": [
+            {
+              "outputColumn": "sensortime",
+              "input": {
+                "column": "sensortime"
+              }
+            },
+            {
+              "outputColumn": "sensorid",
+              "input": {
+                "column": "sensorid"
+              }
+            },
+            {
+              "outputColumn": "temperature",
+              "input": {
+                "column": "temperature"
+              }
+            },
+            {
+              "outputColumn": "humidity",
+              "input": {
+                "column": "humidity"
+              }
+            },
+            {
+              "outputColumn": "event_time",
+              "input": {
+                "column": "event_time"
+              }
+            }
+          ],
+          "convertToConditional": false
+        }
+      },
+      {
+        "viewName": "average",
+        "nodeId": "0815b08b-a6fd-4eca-a2e5-c204a0c81a26",
+        "nodeType": "sqlProcessor",
+        "configuration": {
+          "statement": "CREATE FUNCTION L1_MEDOID\n    AS 'com.ibm.eventautomation.eventprocessing.udfdemos.aggregate.L1Medoid'\n    USING JAR '/opt/ibm/sp-backend/udfs/udfs.jar';\n\n\nCREATE TEMPORARY VIEW average AS\n    SELECT\n        window_start, window_end,\n        AVG(temperature)       AS `average temp`,\n        L1_MEDOID(temperature) AS `l1medoid temp`,\n        AVG(humidity)          AS `average humidity`,\n        L1_MEDOID(humidity)    AS `l1medoid humidity`\n    FROM\n        TABLE (\n            TUMBLE (\n                TABLE glitchy_sensor,\n                DESCRIPTOR(event_time),\n                INTERVAL '1' HOUR\n            )\n        )\n    GROUP BY\n        window_start, window_end, window_time;\n        "
+        }
+      }
+    ]
+  },
+  "flowDetails": {
+    "flowName": "sensors",
+    "flowDescription": "",
+    "flowVersion": 11
+  }
+}

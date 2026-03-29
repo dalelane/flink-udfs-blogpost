@@ -1,0 +1,180 @@
+{
+  "pipelineState": {
+    "doc_type": "pipeline",
+    "version": "3.0",
+    "json_schema": "http://api.dataplatform.ibm.com/schemas/common-pipeline/pipeline-flow/pipeline-flow-v3-schema.json",
+    "id": "eed5d3ba-b946-469b-b554-095efcdbfe04",
+    "primary_pipeline": "325aee89-6f9a-46be-9c14-f84911520ddc",
+    "pipelines": [
+      {
+        "id": "325aee89-6f9a-46be-9c14-f84911520ddc",
+        "nodes": [
+          {
+            "id": "6a52495c-820b-4d80-8952-f8c903ddf4fb",
+            "type": "source",
+            "app_data": {
+              "node_type": "source",
+              "ui_data": {
+                "label": "booking_requests",
+                "image": "/images/svg/source.svg",
+                "x_pos": 56,
+                "y_pos": 94
+              }
+            },
+            "outputs": [
+              {
+                "id": "outPort",
+                "app_data": {
+                  "ui_data": {
+                    "cardinality": {
+                      "min": 0,
+                      "max": -1
+                    },
+                    "label": "Output port"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "28bb1635-4b0b-4466-9410-564c462278eb",
+            "type": "sqlProcessor",
+            "app_data": {
+              "node_type": "sqlProcessor",
+              "ui_data": {
+                "label": "daily_bookings",
+                "image": "/images/svg/sqlProcessor.svg",
+                "x_pos": 619,
+                "y_pos": 93.99998474121094
+              }
+            },
+            "inputs": [
+              {
+                "id": "inPort",
+                "app_data": {
+                  "ui_data": {
+                    "cardinality": {
+                      "min": 0,
+                      "max": -1
+                    },
+                    "label": "Input port"
+                  }
+                },
+                "links": [
+                  {
+                    "id": "5a574097-7d8b-4ae7-ae79-ad5c0ad51875",
+                    "node_id_ref": "6a52495c-820b-4d80-8952-f8c903ddf4fb",
+                    "port_id_ref": "outPort"
+                  }
+                ]
+              }
+            ],
+            "outputs": [
+              {
+                "id": "outPort",
+                "app_data": {
+                  "ui_data": {
+                    "cardinality": {
+                      "min": 0,
+                      "max": -1
+                    },
+                    "label": "Output port"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "app_data": {
+          "ui_data": {
+            "comments": []
+          }
+        },
+        "runtime_ref": ""
+      }
+    ],
+    "schemas": []
+  },
+  "contextState": {
+    "edges": [
+      {
+        "incoming": "6a52495c-820b-4d80-8952-f8c903ddf4fb",
+        "outgoing": "28bb1635-4b0b-4466-9410-564c462278eb"
+      }
+    ],
+    "nodes": [
+      {
+        "viewName": "booking_requests",
+        "nodeId": "6a52495c-820b-4d80-8952-f8c903ddf4fb",
+        "nodeType": "source",
+        "configuration": {
+          "bootstrapServers": [
+            "my-kafka-cluster-kafka-bootstrap.event-automation.svc:9095"
+          ],
+          "securityProtocol": "SASL_SSL",
+          "topic": "bookings",
+          "fields": [
+            {
+              "name": "bookingid",
+              "selected": true,
+              "type": "STRING",
+              "jsonType": "string",
+              "tsFormat": "NONE"
+            },
+            {
+              "name": "bookingstart",
+              "selected": true,
+              "type": "TIMESTAMP_LTZ_UDF",
+              "jsonType": "string",
+              "tsFormat": "TIMESTAMP_LTZ_UDF"
+            },
+            {
+              "name": "bookingend",
+              "selected": true,
+              "type": "TIMESTAMP_LTZ_UDF",
+              "jsonType": "string",
+              "tsFormat": "TIMESTAMP_LTZ_UDF"
+            }
+          ],
+          "watermark": {
+            "watermarkWithEventSource": true,
+            "topicLocalTimeRequired": true,
+            "timeUnit": "MILLIS",
+            "interval": 50,
+            "watermarkColumn": "event_time"
+          },
+          "configureNewSource": true,
+          "topicIdForReuse": "configureNewSource",
+          "persistSourceTopic": false,
+          "isSourceEditable": true,
+          "format": "json",
+          "certificatesAccepted": false,
+          "credentials": {
+            "type": "SASL",
+            "data": {
+              "username": "<username_redacted>",
+              "password": "<password_redacted>",
+              "mechanism": "SCRAM-SHA-512"
+            }
+          },
+          "topicPayload": "{\n  \"bookingid\": \"16EB4F9C-DF88-4D88-B412-69232E8EFC11\",\n  \"bookingstart\": \"2026-05-13T16:00:00.000Z\",\n  \"bookingend\": \"2026-05-26T09:00:00.000Z\"\n}",
+          "hasSourcePersisted": true,
+          "startUpMode": "earliest-offset"
+        }
+      },
+      {
+        "viewName": "daily_bookings",
+        "nodeId": "28bb1635-4b0b-4466-9410-564c462278eb",
+        "nodeType": "sqlProcessor",
+        "configuration": {
+          "statement": "CREATE FUNCTION DAILY_INTERVALS\n    AS 'com.ibm.eventautomation.eventprocessing.udfdemos.table.DailyIntervals'\n    USING JAR '/opt/ibm/sp-backend/udfs/udfs.jar';\n\n\nCREATE TEMPORARY VIEW daily_bookings AS\n    SELECT\n        bookingid,\n\t\tbookingstart, bookingend,        \n        start_time, end_time\n    FROM \n        booking_requests\n    CROSS JOIN \n        LATERAL TABLE ( DAILY_INTERVALS(bookingstart, bookingend) );\n        "
+        }
+      }
+    ]
+  },
+  "flowDetails": {
+    "flowName": "room bookings",
+    "flowDescription": "",
+    "flowVersion": 11
+  }
+}
